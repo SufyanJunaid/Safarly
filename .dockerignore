@@ -1,0 +1,11 @@
+.git
+.env*
+*.token
+*.log
+*.sql
+*.cmd
+*.md
+dist
+node_modules
+vendor
+

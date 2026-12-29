@@ -1,0 +1,3 @@
+@echo off
+powershell.exe -NoProfile -Command "$secret=Read-Host 'Duffel access token (hidden)' -AsSecureString; $token=[System.Net.NetworkCredential]::new('', $secret).Password.Trim(); if($token -notmatch '^duffel_(test|live)_[A-Za-z0-9_-]+$'){Write-Host 'Token format not recognized. Nothing changed.';exit 1}; $dir=Join-Path $env:USERPROFILE '.safarly'; [IO.Directory]::CreateDirectory($dir) | Out-Null; [IO.File]::WriteAllText((Join-Path $dir 'duffel.token'),$token); Write-Host 'Token saved in your Windows profile. Run a new search to test the connection.'"
+pause

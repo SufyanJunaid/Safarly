@@ -1,0 +1,16 @@
+assets/stay1.jpg https://images.unsplash.com/photo-1611892440504-42a792e24d32
+assets/stay2.jpg https://images.unsplash.com/photo-1566073771259-6a8506099945
+assets/stay3.jpg https://images.unsplash.com/photo-1522708323590-d24dbb6b0267
+assets/stay4.jpg https://images.unsplash.com/photo-1566665797739-1674de7a421a
+assets/stay5.jpg https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1
+assets/stay6.jpg https://images.unsplash.com/photo-1600210492486-724fe5c67fb0
+assets/stay7.jpg https://images.unsplash.com/photo-1542314831-068cd1dbfeeb
+assets/stay8.jpg https://images.unsplash.com/photo-1510798831971-661eb04b3739
+assets/stay9.jpg https://images.unsplash.com/photo-1582719478250-c89cae4dc85b
+assets/stay10.jpg https://images.unsplash.com/photo-1571896349842-33c89424de2d
+assets/stay11.jpg https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8
+assets/stay12.jpg https://images.unsplash.com/photo-1618773928121-c32242e63f39
+assets/stay13.jpg https://images.unsplash.com/photo-1560448204-e02f11c3d0e2
+assets/stay14.jpg https://images.unsplash.com/photo-1512917774080-9991f1c4c750
+assets/stay15.jpg https://images.unsplash.com/photo-1540518614846-7eded433c457
+assets/stay16.jpg https://images.unsplash.com/photo-1564507592333-c60657eea523
