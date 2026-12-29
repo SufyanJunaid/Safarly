@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home | Safarly</title>
+<link rel="icon" type="image/svg+xml" href="assets/safarly.svg">
+<link rel="stylesheet" href="style.css?v=safarly1">
+<link rel="stylesheet" href="safarly.css?v=2">
+<script defer src="safarly.js"></script>
+</head><body>
+<header><div class="wrap bar">
+<a class="logo" href="index.html" aria-label="Safarly home"><img src="assets/safarly.svg" alt="">Safar<span>ly</span></a>
+<nav><a href="index.html">Home</a><a href="#trips">Destinations</a><a href="#saved">My trips</a><a href="https://github.com/SufyanJunaid/Safarly">GitHub</a></nav>
+<div class="account">
+<select id="currency" aria-label="Display currency" title="Choose display currency">
+<option value="USD" selected>USD</option>
+<option value="PKR" >PKR</option>
+<option value="AED" >AED</option>
+<option value="SAR" >SAR</option>
+<option value="GBP" >GBP</option>
+<option value="EUR" >EUR</option>
+<option value="AUD" >AUD</option>
+<option value="CAD" >CAD</option>
+<option value="INR" >INR</option>
+<option value="AFN" >AFN</option>
+<option value="BDT" >BDT</option>
+<option value="BHD" >BHD</option>
+<option value="BRL" >BRL</option>
+<option value="CHF" >CHF</option>
+<option value="CNY" >CNY</option>
+<option value="DKK" >DKK</option>
+<option value="EGP" >EGP</option>
+<option value="HKD" >HKD</option>
+<option value="IDR" >IDR</option>
+<option value="JPY" >JPY</option>
+<option value="JOD" >JOD</option>
+<option value="KRW" >KRW</option>
+<option value="KWD" >KWD</option>
+<option value="LKR" >LKR</option>
+<option value="MAD" >MAD</option>
+<option value="MVR" >MVR</option>
+<option value="MXN" >MXN</option>
+<option value="MYR" >MYR</option>
+<option value="NOK" >NOK</option>
+<option value="NPR" >NPR</option>
+<option value="NZD" >NZD</option>
+<option value="OMR" >OMR</option>
+<option value="PHP" >PHP</option>
+<option value="PLN" >PLN</option>
+<option value="QAR" >QAR</option>
+<option value="RUB" >RUB</option>
+<option value="SEK" >SEK</option>
+<option value="SGD" >SGD</option>
+<option value="THB" >THB</option>
+<option value="TRY" >TRY</option>
+<option value="TWD" >TWD</option>
+<option value="VND" >VND</option>
+<option value="ZAR" >ZAR</option>
+</select>
+<script>
+const travelRates={"USD":[1,"2026-12-29"],"PKR":[276.76,"2026-12-29"],"AED":[3.6725,"2026-12-29"],"SAR":[3.75,"2026-12-29"],"GBP":[0.78224,"2026-12-29"],"EUR":[0.93681,"2026-12-29"],"AUD":[1.5371,"2026-12-29"],"CAD":[1.4362,"2026-12-29"],"INR":[93.41,"2026-12-29"],"AFN":[67.189,"2026-12-29"],"BDT":[125.25,"2026-12-29"],"BHD":[0.376,"2026-12-29"],"BRL":[5.6738,"2026-12-29"],"CHF":[0.86514,"2026-12-29"],"CNY":[6.6776,"2026-12-29"],"DKK":[7.0039,"2026-12-29"],"EGP":[53.867,"2026-12-29"],"HKD":[7.8448,"2026-12-29"],"IDR":[18448,"2026-12-29"],"JPY":[162.7,"2026-12-29"],"JOD":[0.709,"2026-12-29"],"KRW":[1335.33,"2026-12-29"],"KWD":[0.31128,"2026-12-29"],"LKR":[333.83,"2026-12-29"],"MAD":[10.2907,"2026-12-29"],"MVR":[15.3969,"2026-12-29"],"MXN":[19.9075,"2026-12-29"],"MYR":[4.1642,"2026-12-29"],"NOK":[9.9542,"2026-12-29"],"NPR":[149.6,"2026-12-29"],"NZD":[1.8594,"2026-12-29"],"OMR":[0.3845,"2026-12-29"],"PHP":[64.323,"2026-12-29"],"PLN":[4.1543,"2026-12-29"],"QAR":[3.64,"2026-12-29"],"RUB":[82.14,"2026-12-29"],"SEK":[10.5216,"2026-12-29"],"SGD":[1.3006,"2026-12-29"],"THB":[34.022,"2026-12-29"],"TRY":[51.65,"2026-12-29"],"TWD":[33.056,"2026-12-29"],"VND":[26000,"2026-12-29"],"ZAR":[17.8336,"2026-12-29"]};
+const currencyPicker=document.getElementById('currency');
+if(!document.cookie.includes('safarly_currency=') && document.cookie.includes('travelgo_currency=')){
+  document.cookie='safarly_currency='+currencyPicker.value+'; Path=/; Max-Age=31536000; SameSite=Lax';
+}
+const currencyNames=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['en'],{type:'currency'}):null;
+function fxValue(value,base='USD',target=currencyPicker.value) {
+  const digits=['JPY','KRW','VND'].includes(target)?0:['BHD','JOD','KWD','OMR'].includes(target)?3:2;
+  const amount=Number(value)*travelRates[target][0]/travelRates[base][0];
+  return Math.round((amount+Number.EPSILON*amount)*10**digits)/10**digits;
+}
+function formatPrice(value,base='USD') {
+  const code=currencyPicker.value;
+  const amount=fxValue(value,base);
+  return (code==='USD'?'$':code+' ')+amount.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(amount)?0:2,maximumFractionDigits:3});
+}
+let previousCurrency=currencyPicker.value;
+function updateCurrency(){
+  const code=currencyPicker.value;
+  for(const option of currencyPicker.options) {
+    option.textContent=option.selected || !currencyNames ? option.value : option.value+' · '+currencyNames.of(option.value);
+  }
+  document.querySelectorAll('[data-amount]').forEach(el=>el.textContent=formatPrice(el.dataset.amount,el.dataset.base));
+  document.querySelectorAll('[data-original]').forEach(el=>el.hidden=el.dataset.original===code);
+  document.querySelectorAll('[data-price-limit]').forEach(el=>{
+    if(el.value && code!==previousCurrency) el.value=fxValue(el.value,previousCurrency,code);
+    el.placeholder='Max '+code+(el.dataset.priceLimit==='night'?' / night':'');
+    el.title=el.getAttribute('aria-label')+' in '+code;
+  });
+  const budgetCode=document.querySelector('[name=budget_currency]');
+  if(budgetCode)budgetCode.value=code;
+  const note=document.getElementById('fx-note');
+  if(note)note.textContent='Prices in '+code+' · Conversions are estimates · '+(code==='USD'?'USD base':'1 USD ≈ '+travelRates[code][0]+' '+code+' · '+travelRates[code][1]);
+  previousCurrency=code;
+  document.dispatchEvent(new Event('currencychange'));
+}
+currencyPicker.addEventListener('change',()=>{
+  document.cookie='safarly_currency='+currencyPicker.value+'; Path=/; Max-Age=31536000; SameSite=Lax';
+  updateCurrency();
+});
+window.addEventListener('pageshow',()=>{
+  const match=document.cookie.match(/(?:^|; )safarly_currency=([A-Z]{3})(?:;|$)/);
+  if(match && travelRates[match[1]])currencyPicker.value=match[1];
+  updateCurrency();
+});
+document.addEventListener('DOMContentLoaded',updateCurrency);
+</script><span>Demo</span>
+</div>
+</div></header>
+<main>
+<div class="hero "><div class="wrap">
+<div class="intro">
+<div class="intro-copy">
+<h1>Find your next <span>adventure.</span></h1>
+<p>Explore flights, hotels and packages in one place.</p>
+</div>
+<div class="sky-scene">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" aria-hidden="true" class="safarly-sky">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe37b"/><stop offset="1" stop-color="#ffb91b"/></linearGradient>
+<linearGradient id="body" x2="0" y2="1"><stop stop-color="white"/><stop offset=".55" stop-color="#f8fcff"/><stop offset="1" stop-color="#97c6fd"/></linearGradient>
+<path id="cloud" d="M0 35 Q2 15 25 19 C30-8 76-8 80 22Q104 14 110 35Z"/>
+</defs>
+<circle class="halo" cx="357" cy="110" r="84" fill="#fff" opacity=".09"/>
+<circle cx="357" cy="110" r="69" fill="url(#sun)"/>
+<g fill="#bce4ff"><use href="#cloud" x="60" y="41" opacity=".4"/><use href="#cloud" x="395" y="62" opacity=".62"/><use href="#cloud" x="265" y="147" opacity=".65"/></g>
+<path class="flight-path" d="M1 187C148 196 137 89 88 116C44 142 119 190 223 133" fill="none" stroke="white" stroke-width="2.5" stroke-dasharray="6 8" stroke-linecap="round" opacity=".8"/>
+<g class="jet">
+<g transform="translate(177 122) rotate(-17)">
+<path d="M91 5 45-62 65-62 152 4" fill="#a7d0ff"/><path d="M47-58 45-62H65L74-55Z" fill="#ffc400"/>
+<path d="M8 0 -2-43 15-43 48 0Z" fill="#ffca12"/><path d="M4-19 28-25 34-18 6-11Z" fill="#fff"/>
+<path d="M0 0 Q6-7 31-7H189 Q216-7 230 7 Q255 18 230 24 Q219 31 144 31H75Q30 26 0 9Z" fill="url(#body)"/>
+<path d="M207-3 221 0 230 7 211 7Z" fill="#164781"/>
+<path d="M46 6H198" fill="none" stroke="#205690" stroke-width="5" stroke-dasharray="1 10" stroke-linecap="round"/>
+<path d="M58 22 6 14 -7 18 28 25Z" fill="#d6ecff"/>
+<rect x="114" y="28" width="42" height="20" rx="9" fill="#0764c9"/><ellipse cx="152" cy="38" rx="5" ry="10" fill="#153d77"/>
+<path d="M158 16 62 81 42 80 98 18Z" fill="#91c2f8"/>
+<path d="M147 15 62 76 42 80 94 15Z" fill="#f8fbff"/>
+<path d="M51 68 73 68 62 78 42 80Z" fill="#ffca12"/>
+</g></g></svg>
+<a class="cloud-card dubai" href="index.html?type=Flight&amp;destination=DXB" data-tab="Flight" data-place="Dubai (DXB)" aria-label="Find flights to Dubai">
+<span class="floating-city"><img src="assets/dubai.jpg" alt="">Dubai</span></a>
+<a class="cloud-card london" href="index.html?type=Hotel&amp;location=London" data-tab="Hotel" data-place="London" aria-label="Find hotels in London">
+<span class="floating-city"><img src="assets/london.jpg" alt="">London</span></a>
+<a class="cloud-card tokyo" href="#trips?type=Package&amp;city=Tokyo" data-tab="Package" data-place="Tokyo" aria-label="Find Tokyo packages">
+<span class="floating-city"><img src="assets/tokyo.jpg" alt="">Tokyo</span></a>
+</div>
+<button class="motion-switch" type="button" hidden aria-label="Pause animations" title="Pause animations"></button>
+</div>
+<form class="panel finder" action="#trips">
+<div class="tabs">
+<label><input type="radio" name="type" value="Flight" checked><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 2c-1-1-3 0-4 1l-5 5-10-2-2 2 9 5-4 5-4-1-1 1 5 2 2 3 1-1-1-4 5-4 4 9 2-2-1-11 4-5q1-2 0-3Z"/></svg>Flights</span></label>
+<label><input type="radio" name="type" value="Hotel" ><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5v15m20 0v-8q0-3-3-3h-7v6M2 15h20M9 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>Hotels</span></label>
+<label><input type="radio" name="type" value="Package" ><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM9 7V3h6v4M7 7v14m10-14v14"/></svg>Packages</span></label>
+<label><input type="radio" name="type" value="All" ><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All trips</span></label>
+</div>
+<input type="hidden" name="token" value="" disabled>
+<div class="flight-options">
+<label><input type="radio" name="journey" value="round" checked> Round trip</label>
+<label><input type="radio" name="journey" value="oneway" > One way</label>
+<span>1 adult · Economy</span>
+<label class="weight"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM9 7V3h6v4M7 7v14m10-14v14"/></svg> Checked baggage
+<select name="kg"><option value="0" selected>None</option>
+<option value="10" >10 kg</option>
+<option value="15" >15 kg</option>
+<option value="20" >20 kg</option>
+<option value="23" >23 kg</option>
+<option value="25" >25 kg</option>
+<option value="30" >30 kg</option>
+<option value="32" >32 kg</option>
+<option value="40" >40 kg</option>
+</select></label>
+</div>
+<div class="airports">
+<label class="field"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>From</span>
+<input autocomplete="off" maxlength="120" name="origin" list="originList" placeholder="City or airport code"
+value="">
+<datalist id="originList"></datalist>
+</label>
+<button type="button" class="swap" aria-label="Swap airports">⇄</button><label class="field"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>To</span>
+<input autocomplete="off" maxlength="120" name="destination" list="destinationList" placeholder="City or airport code"
+value="">
+<datalist id="destinationList"></datalist>
+</label>
+</div><div class="hotel-options">
+<label>Rooms<select name="rooms" disabled>
+<option selected>1</option>
+<option >2</option>
+<option >3</option>
+<option >4</option>
+</select></label>
+<label>Adults<select name="adults" disabled>
+<option >1</option>
+<option selected>2</option>
+<option >3</option>
+<option >4</option>
+<option >5</option>
+<option >6</option>
+<option >7</option>
+<option >8</option>
+</select></label>
+<label>Children<select name="children" disabled>
+<option selected>0</option>
+<option >1</option>
+<option >2</option>
+<option >3</option>
+<option >4</option>
+</select></label>
+<output id="night-count"></output>
+</div>
+<div class="child-ages">
+<label hidden>Child 1 age
+<select name="ages[]" required disabled>
+<option value="">Age</option>
+<option >0</option>
+<option >1</option>
+<option >2</option>
+<option >3</option>
+<option >4</option>
+<option >5</option>
+<option >6</option>
+<option >7</option>
+<option >8</option>
+<option >9</option>
+<option >10</option>
+<option >11</option>
+<option >12</option>
+<option >13</option>
+<option >14</option>
+<option >15</option>
+<option >16</option>
+<option >17</option>
+</select></label>
+<label hidden>Child 2 age
+<select name="ages[]" required disabled>
+<option value="">Age</option>
+<option >0</option>
+<option >1</option>
+<option >2</option>
+<option >3</option>
+<option >4</option>
+<option >5</option>
+<option >6</option>
+<option >7</option>
+<option >8</option>
+<option >9</option>
+<option >10</option>
+<option >11</option>
+<option >12</option>
+<option >13</option>
+<option >14</option>
+<option >15</option>
+<option >16</option>
+<option >17</option>
+</select></label>
+<label hidden>Child 3 age
+<select name="ages[]" required disabled>
+<option value="">Age</option>
+<option >0</option>
+<option >1</option>
+<option >2</option>
+<option >3</option>
+<option >4</option>
+<option >5</option>
+<option >6</option>
+<option >7</option>
+<option >8</option>
+<option >9</option>
+<option >10</option>
+<option >11</option>
+<option >12</option>
+<option >13</option>
+<option >14</option>
+<option >15</option>
+<option >16</option>
+<option >17</option>
+</select></label>
+<label hidden>Child 4 age
+<select name="ages[]" required disabled>
+<option value="">Age</option>
+<option >0</option>
+<option >1</option>
+<option >2</option>
+<option >3</option>
+<option >4</option>
+<option >5</option>
+<option >6</option>
+<option >7</option>
+<option >8</option>
+<option >9</option>
+<option >10</option>
+<option >11</option>
+<option >12</option>
+<option >13</option>
+<option >14</option>
+<option >15</option>
+<option >16</option>
+<option >17</option>
+</select></label>
+</div><div class="fields">
+<label class="field stay-city"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>Where are you going?</span>
+<input name="location" list="hotel-cities" maxlength="160" placeholder="City, area or hotel" value="" disabled>
+<datalist id="hotel-cities">
+<option value="Karachi"></option>
+<option value="Lahore"></option>
+<option value="Islamabad"></option>
+<option value="Murree"></option>
+<option value="Skardu"></option>
+<option value="Hunza"></option>
+<option value="Dubai"></option>
+<option value="Makkah"></option>
+<option value="London"></option>
+<option value="Amsterdam"></option>
+<option value="Auckland"></option>
+<option value="Bangkok"></option>
+<option value="Barcelona"></option>
+<option value="Beirut"></option>
+<option value="Berlin"></option>
+<option value="Bora Bora"></option>
+<option value="Cairo"></option>
+<option value="Cape Town"></option>
+<option value="Doha"></option>
+<option value="Hong Kong"></option>
+<option value="Istanbul"></option>
+<option value="Los Angeles"></option>
+<option value="Maldives"></option>
+<option value="Marrakech"></option>
+<option value="Mexico City"></option>
+<option value="New York"></option>
+<option value="Paris"></option>
+<option value="Rome"></option>
+<option value="San Francisco"></option>
+<option value="Seoul"></option>
+<option value="Sydney"></option>
+<option value="Tokyo"></option>
+</datalist></label>
+<label class="field catalog-city"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>Destination</span>
+<select name="city"><option value="">Anywhere</option>
+<option data-type="Flight" >Amsterdam</option>
+<option data-type="Hotel" >Auckland</option>
+<option data-type="Package" >Bangkok</option>
+<option data-type="Hotel" >Barcelona</option>
+<option data-type="Flight" >Beirut</option>
+<option data-type="Hotel" >Berlin</option>
+<option data-type="Package" >Bora Bora</option>
+<option data-type="Hotel" >Cairo</option>
+<option data-type="Package" >Cape Town</option>
+<option data-type="Flight" >Doha</option>
+<option data-type="Flight" >Dubai</option>
+<option data-type="Flight" >Hong Kong</option>
+<option data-type="Flight" >Istanbul</option>
+<option data-type="Hotel" >London</option>
+<option data-type="Flight" >Los Angeles</option>
+<option data-type="Package" >Maldives</option>
+<option data-type="Package" >Marrakech</option>
+<option data-type="Package" >Mexico City</option>
+<option data-type="Hotel" >New York</option>
+<option data-type="Flight" >Paris</option>
+<option data-type="Flight" >Rome</option>
+<option data-type="Package" >San Francisco</option>
+<option data-type="Flight" >Seoul</option>
+<option data-type="Hotel" >Sydney</option>
+<option data-type="Package" >Tokyo</option>
+</select></label>
+<label class="field departure"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 11h18"/></svg><span>Departure</span>
+<input type="date" name="departure" value="" min="2026-12-30" >
+</label>
+<label class="field return"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 11h18"/></svg><span>Return</span>
+<input type="date" name="return" value="" min="2026-12-30" >
+</label>
+<script>
+{
+ const form = document.currentScript.closest('form');
+ const start = form.elements.departure, end = form.elements.return, today = start.min;
+ function updateDates() {
+   end.min = start.value || today;
+   if (end.value && end.value < end.min) end.value = '';
+ }
+ start.addEventListener('change', updateDates);
+ updateDates();
+}
+</script>
+<button class="primary"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6"/></svg> Search</button>
+</div>
+</form>
+<script src="flight-search.js"></script></div></div>
+<section class="wrap content"><div id="preview-results" tabindex="-1"></div>
+<div class="hotel-home"><div class="stay-access">
+<span>Browse other sites</span>
+<a href="https://www.airbnb.com/" target="_blank" rel="noopener noreferrer">Airbnb ↗</a>
+<a href="https://www.booking.com/" target="_blank" rel="noopener noreferrer">Booking.com ↗</a>
+<a href="https://www.agoda.com/" target="_blank" rel="noopener noreferrer">Agoda ↗</a>
+</div>
+<section class="catalog">
+<div class="heading"><h2>Explore places to stay</h2>
+<button type="button" aria-pressed="false" class="saved-only">♡ Saved stays</button></div>
+<div class="filters stay-filters">
+<select aria-label="Filter by city"><option value="">All cities</option>
+<option>Amsterdam</option><option>Bali</option><option>Dubai</option><option>Hunza</option><option>Islamabad</option><option>Karachi</option><option>Lahore</option><option>London</option><option>Maldives</option><option>Murree</option><option>Skardu</option></select>
+<select aria-label="Property type"><option value="">All types</option>
+<option>Hotel</option><option>Resort</option><option>Apartment</option><option>Cabin</option><option>Villa</option></select>
+<select aria-label="Amenity"><option value="">Any amenity</option>
+<option>Wi-Fi</option><option>Breakfast</option><option>Pool</option><option>Kitchen</option><option>Parking</option><option>Heating</option><option>Laundry</option><option>Air conditioning</option></select>
+<input type="number" min="0" step="any" data-price-limit="night" placeholder="Max USD / night" aria-label="Maximum nightly price">
+<select aria-label="Sort by price"><option value="0">Featured</option><option value="1">Lowest price</option><option value="-1">Highest price</option></select>
+<button type="button">Reset</button>
+</div>
+<p class="demo-note"><b aria-live="polite"></b>Sample properties and prices. Check provider sites for live availability.</p>
+<div class="cards stay-grid">
+<article class="card stay-item" data-id="1" data-city="Karachi" data-rate="72" data-kind="Hotel" data-features="Wi-Fi, Breakfast, Air conditioning">
+<a href="#property-1">
+<div class="picture"><img loading="lazy" src="assets/stay1.jpg" alt="Amber Courtyard"><span class="tag">Hotel</span></div>
+<div class="stay-body">
+<h3>Amber Courtyard</h3>
+<span>Clifton, Karachi</span>
+<small>Wi-Fi, Breakfast, Air conditioning</small>
+<div><strong><span class="money" data-amount="72" data-base="USD">$72</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Amber Courtyard" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="2" data-city="Maldives" data-rate="245" data-kind="Resort" data-features="Wi-Fi, Pool, Breakfast">
+<a href="#property-2">
+<div class="picture"><img loading="lazy" src="assets/stay2.jpg" alt="Lagoon House"><span class="tag">Resort</span></div>
+<div class="stay-body">
+<h3>Lagoon House</h3>
+<span>North Male Atoll, Maldives</span>
+<small>Wi-Fi, Pool, Breakfast</small>
+<div><strong><span class="money" data-amount="245" data-base="USD">$245</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Lagoon House" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="3" data-city="London" data-rate="145" data-kind="Apartment" data-features="Wi-Fi, Kitchen, Laundry">
+<a href="#property-3">
+<div class="picture"><img loading="lazy" src="assets/stay3.jpg" alt="Bloomsbury Corner"><span class="tag">Apartment</span></div>
+<div class="stay-body">
+<h3>Bloomsbury Corner</h3>
+<span>Bloomsbury, London</span>
+<small>Wi-Fi, Kitchen, Laundry</small>
+<div><strong><span class="money" data-amount="145" data-base="USD">$145</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Bloomsbury Corner" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="4" data-city="Lahore" data-rate="58" data-kind="Hotel" data-features="Wi-Fi, Breakfast, Parking">
+<a href="#property-4">
+<div class="picture"><img loading="lazy" src="assets/stay4.jpg" alt="The Blue Door"><span class="tag">Hotel</span></div>
+<div class="stay-body">
+<h3>The Blue Door</h3>
+<span>Gulberg, Lahore</span>
+<small>Wi-Fi, Breakfast, Parking</small>
+<div><strong><span class="money" data-amount="58" data-base="USD">$58</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save The Blue Door" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="6" data-city="Islamabad" data-rate="86" data-kind="Apartment" data-features="Wi-Fi, Kitchen, Parking">
+<a href="#property-6">
+<div class="picture"><img loading="lazy" src="assets/stay6.jpg" alt="Margalla Garden Suites"><span class="tag">Apartment</span></div>
+<div class="stay-body">
+<h3>Margalla Garden Suites</h3>
+<span>F-7, Islamabad</span>
+<small>Wi-Fi, Kitchen, Parking</small>
+<div><strong><span class="money" data-amount="86" data-base="USD">$86</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Margalla Garden Suites" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="7" data-city="Dubai" data-rate="210" data-kind="Resort" data-features="Wi-Fi, Pool, Breakfast">
+<a href="#property-7">
+<div class="picture"><img loading="lazy" src="assets/stay7.jpg" alt="Palm Shore"><span class="tag">Resort</span></div>
+<div class="stay-body">
+<h3>Palm Shore</h3>
+<span>Palm Jumeirah, Dubai</span>
+<small>Wi-Fi, Pool, Breakfast</small>
+<div><strong><span class="money" data-amount="210" data-base="USD">$210</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Palm Shore" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="8" data-city="Skardu" data-rate="96" data-kind="Cabin" data-features="Wi-Fi, Heating, Parking">
+<a href="#property-8">
+<div class="picture"><img loading="lazy" src="assets/stay8.jpg" alt="Pinewater Lodge"><span class="tag">Cabin</span></div>
+<div class="stay-body">
+<h3>Pinewater Lodge</h3>
+<span>Kachura, Skardu</span>
+<small>Wi-Fi, Heating, Parking</small>
+<div><strong><span class="money" data-amount="96" data-base="USD">$96</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Pinewater Lodge" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="9" data-city="Hunza" data-rate="62" data-kind="Hotel" data-features="Wi-Fi, Breakfast, Heating">
+<a href="#property-9">
+<div class="picture"><img loading="lazy" src="assets/stay9.jpg" alt="Valley View Inn"><span class="tag">Hotel</span></div>
+<div class="stay-body">
+<h3>Valley View Inn</h3>
+<span>Karimabad, Hunza</span>
+<small>Wi-Fi, Breakfast, Heating</small>
+<div><strong><span class="money" data-amount="62" data-base="USD">$62</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Valley View Inn" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="10" data-city="Karachi" data-rate="119" data-kind="Resort" data-features="Wi-Fi, Pool, Parking">
+<a href="#property-10">
+<div class="picture"><img loading="lazy" src="assets/stay10.jpg" alt="Harbour Lights"><span class="tag">Resort</span></div>
+<div class="stay-body">
+<h3>Harbour Lights</h3>
+<span>DHA, Karachi</span>
+<small>Wi-Fi, Pool, Parking</small>
+<div><strong><span class="money" data-amount="119" data-base="USD">$119</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Harbour Lights" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="11" data-city="Murree" data-rate="78" data-kind="Cabin" data-features="Kitchen, Heating, Parking">
+<a href="#property-11">
+<div class="picture"><img loading="lazy" src="assets/stay11.jpg" alt="Cedar Hideaway"><span class="tag">Cabin</span></div>
+<div class="stay-body">
+<h3>Cedar Hideaway</h3>
+<span>Bhurban, Murree</span>
+<small>Kitchen, Heating, Parking</small>
+<div><strong><span class="money" data-amount="78" data-base="USD">$78</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Cedar Hideaway" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="12" data-city="London" data-rate="178" data-kind="Hotel" data-features="Wi-Fi, Breakfast, Air conditioning">
+<a href="#property-12">
+<div class="picture"><img loading="lazy" src="assets/stay12.jpg" alt="Westminster Court"><span class="tag">Hotel</span></div>
+<div class="stay-body">
+<h3>Westminster Court</h3>
+<span>Westminster, London</span>
+<small>Wi-Fi, Breakfast, Air conditioning</small>
+<div><strong><span class="money" data-amount="178" data-base="USD">$178</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Westminster Court" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="13" data-city="Dubai" data-rate="110" data-kind="Apartment" data-features="Wi-Fi, Kitchen, Laundry">
+<a href="#property-13">
+<div class="picture"><img loading="lazy" src="assets/stay13.jpg" alt="Creekside Loft"><span class="tag">Apartment</span></div>
+<div class="stay-body">
+<h3>Creekside Loft</h3>
+<span>Dubai Creek, Dubai</span>
+<small>Wi-Fi, Kitchen, Laundry</small>
+<div><strong><span class="money" data-amount="110" data-base="USD">$110</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Creekside Loft" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="14" data-city="Bali" data-rate="165" data-kind="Villa" data-features="Wi-Fi, Pool, Kitchen">
+<a href="#property-14">
+<div class="picture"><img loading="lazy" src="assets/stay14.jpg" alt="White Sands Villa"><span class="tag">Villa</span></div>
+<div class="stay-body">
+<h3>White Sands Villa</h3>
+<span>Seminyak, Bali</span>
+<small>Wi-Fi, Pool, Kitchen</small>
+<div><strong><span class="money" data-amount="165" data-base="USD">$165</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save White Sands Villa" aria-pressed="false">♡</button>
+</article>
+<article class="card stay-item" data-id="15" data-city="Amsterdam" data-rate="125" data-kind="Apartment" data-features="Wi-Fi, Kitchen, Heating">
+<a href="#property-15">
+<div class="picture"><img loading="lazy" src="assets/stay15.jpg" alt="Canal Studio"><span class="tag">Apartment</span></div>
+<div class="stay-body">
+<h3>Canal Studio</h3>
+<span>Jordaan, Amsterdam</span>
+<small>Wi-Fi, Kitchen, Heating</small>
+<div><strong><span class="money" data-amount="125" data-base="USD">$125</span></strong> / night</div>
+</div></a>
+<button type="button" class="heart" aria-label="Save Canal Studio" aria-pressed="false">♡</button>
+</article>
+</div>
+</section>
+<script src="stays.js"></script>
+</div>
+<div class="travel-home">
+<div class="heading"><h2>Popular destinations</h2><a href="#trips">View all <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+<div class="cards">
+<a class="card" href="#trip-1">
+<div class="picture"><img src="assets/paris.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 2c-1-1-3 0-4 1l-5 5-10-2-2 2 9 5-4 5-4-1-1 1 5 2 2 3 1-1-1-4 5-4 4 9 2-2-1-11 4-5q1-2 0-3Z"/></svg>Flight</span></div>
+<div class="caption"><h3>Paris</h3><strong>Search flights</strong></div>
+</a>
+<a class="card" href="#trip-4">
+<div class="picture"><img src="assets/dubai.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 2c-1-1-3 0-4 1l-5 5-10-2-2 2 9 5-4 5-4-1-1 1 5 2 2 3 1-1-1-4 5-4 4 9 2-2-1-11 4-5q1-2 0-3Z"/></svg>Flight</span></div>
+<div class="caption"><h3>Dubai</h3><strong>Search flights</strong></div>
+</a>
+<a class="card" href="#trip-3">
+<div class="picture"><img src="assets/maldives.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM9 7V3h6v4M7 7v14m10-14v14"/></svg>Package</span></div>
+<div class="caption"><h3>Maldives</h3><strong><span class="money" data-amount="3500.00" data-base="USD">$3,500</span></strong></div>
+</a>
+<a class="card" href="#trip-5">
+<div class="picture"><img src="assets/london.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5v15m20 0v-8q0-3-3-3h-7v6M2 15h20M9 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>Hotel</span></div>
+<div class="caption"><h3>London</h3><strong>Search hotels</strong></div>
+</a>
+<a class="card" href="#trip-10">
+<div class="picture"><img src="assets/istanbul.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 2c-1-1-3 0-4 1l-5 5-10-2-2 2 9 5-4 5-4-1-1 1 5 2 2 3 1-1-1-4 5-4 4 9 2-2-1-11 4-5q1-2 0-3Z"/></svg>Flight</span></div>
+<div class="caption"><h3>Istanbul</h3><strong>Search flights</strong></div>
+</a>
+<a class="card" href="#trip-26">
+<div class="picture"><img src="assets/tokyo.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM9 7V3h6v4M7 7v14m10-14v14"/></svg>Package</span></div>
+<div class="caption"><h3>Tokyo</h3><strong><span class="money" data-amount="3000.00" data-base="USD">$3,000</span></strong></div>
+</a>
+<a class="card" href="#trip-2">
+<div class="picture"><img src="assets/newyork.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5v15m20 0v-8q0-3-3-3h-7v6M2 15h20M9 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>Hotel</span></div>
+<div class="caption"><h3>New York</h3><strong>Search hotels</strong></div>
+</a>
+<a class="card" href="#trip-7">
+<div class="picture"><img src="assets/rome.jpg" alt=""><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 2c-1-1-3 0-4 1l-5 5-10-2-2 2 9 5-4 5-4-1-1 1 5 2 2 3 1-1-1-4 5-4 4 9 2-2-1-11 4-5q1-2 0-3Z"/></svg>Flight</span></div>
+<div class="caption"><h3>Rome</h3><strong>Search flights</strong></div>
+</a>
+</div>
+</div>
+</section></main>
+<footer class="wrap">© 2026 Safarly <span id="fx-note">Estimated prices in USD</span> <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Exchange rates &#8599;</a></footer>
+<script>const sampleCatalog={"trips":[{"travel_id":"12","destination":"Amsterdam","type":"Flight","price":"700.00"},{"travel_id":"18","destination":"Auckland","type":"Hotel","price":"2500.00"},{"travel_id":"23","destination":"Bangkok","type":"Package","price":"2300.00"},{"travel_id":"6","destination":"Bangkok","type":"Package","price":"2500.00"},{"travel_id":"11","destination":"Barcelona","type":"Hotel","price":"1350.00"},{"travel_id":"20","destination":"Beirut","type":"Flight","price":"550.00"},{"travel_id":"15","destination":"Berlin","type":"Hotel","price":"1000.00"},{"travel_id":"25","destination":"Bora Bora","type":"Package","price":"4000.00"},{"travel_id":"22","destination":"Cairo","type":"Hotel","price":"900.00"},{"travel_id":"9","destination":"Cape Town","type":"Package","price":"3500.00"},{"travel_id":"21","destination":"Doha","type":"Flight","price":"650.00"},{"travel_id":"4","destination":"Dubai","type":"Flight","price":"750.00"},{"travel_id":"14","destination":"Hong Kong","type":"Flight","price":"800.00"},{"travel_id":"10","destination":"Istanbul","type":"Flight","price":"600.00"},{"travel_id":"5","destination":"London","type":"Hotel","price":"950.00"},{"travel_id":"24","destination":"Los Angeles","type":"Flight","price":"1000.00"},{"travel_id":"3","destination":"Maldives","type":"Package","price":"3500.00"},{"travel_id":"16","destination":"Marrakech","type":"Package","price":"2200.00"},{"travel_id":"19","destination":"Mexico City","type":"Package","price":"2000.00"},{"travel_id":"2","destination":"New York","type":"Hotel","price":"1200.00"},{"travel_id":"1","destination":"Paris","type":"Flight","price":"450.00"},{"travel_id":"7","destination":"Rome","type":"Flight","price":"400.00"},{"travel_id":"13","destination":"San Francisco","type":"Package","price":"3200.00"},{"travel_id":"17","destination":"Seoul","type":"Flight","price":"900.00"},{"travel_id":"8","destination":"Sydney","type":"Hotel","price":"1800.00"},{"travel_id":"26","destination":"Tokyo","type":"Package","price":"3000.00"}],"stays":[{"property_id":"1","title":"Amber Courtyard","city":"Karachi","category":"Hotel","nightly_usd":"72","capacity":"3","amenities":"Wi-Fi, Breakfast, Air conditioning"},{"property_id":"2","title":"Lagoon House","city":"Maldives","category":"Resort","nightly_usd":"245","capacity":"3","amenities":"Wi-Fi, Pool, Breakfast"},{"property_id":"3","title":"Bloomsbury Corner","city":"London","category":"Apartment","nightly_usd":"145","capacity":"4","amenities":"Wi-Fi, Kitchen, Laundry"},{"property_id":"4","title":"The Blue Door","city":"Lahore","category":"Hotel","nightly_usd":"58","capacity":"2","amenities":"Wi-Fi, Breakfast, Parking"},{"property_id":"6","title":"Margalla Garden Suites","city":"Islamabad","category":"Apartment","nightly_usd":"86","capacity":"5","amenities":"Wi-Fi, Kitchen, Parking"},{"property_id":"7","title":"Palm Shore","city":"Dubai","category":"Resort","nightly_usd":"210","capacity":"4","amenities":"Wi-Fi, Pool, Breakfast"},{"property_id":"8","title":"Pinewater Lodge","city":"Skardu","category":"Cabin","nightly_usd":"96","capacity":"4","amenities":"Wi-Fi, Heating, Parking"},{"property_id":"9","title":"Valley View Inn","city":"Hunza","category":"Hotel","nightly_usd":"62","capacity":"3","amenities":"Wi-Fi, Breakfast, Heating"},{"property_id":"10","title":"Harbour Lights","city":"Karachi","category":"Resort","nightly_usd":"119","capacity":"4","amenities":"Wi-Fi, Pool, Parking"},{"property_id":"11","title":"Cedar Hideaway","city":"Murree","category":"Cabin","nightly_usd":"78","capacity":"5","amenities":"Kitchen, Heating, Parking"},{"property_id":"12","title":"Westminster Court","city":"London","category":"Hotel","nightly_usd":"178","capacity":"3","amenities":"Wi-Fi, Breakfast, Air conditioning"},{"property_id":"13","title":"Creekside Loft","city":"Dubai","category":"Apartment","nightly_usd":"110","capacity":"4","amenities":"Wi-Fi, Kitchen, Laundry"},{"property_id":"14","title":"White Sands Villa","city":"Bali","category":"Villa","nightly_usd":"165","capacity":"6","amenities":"Wi-Fi, Pool, Kitchen"},{"property_id":"15","title":"Canal Studio","city":"Amsterdam","category":"Apartment","nightly_usd":"125","capacity":"2","amenities":"Wi-Fi, Kitchen, Heating"}],"codes":{"Paris":"CDG","Dubai":"DXB","Rome":"FCO","Istanbul":"IST","Amsterdam":"AMS","Hong Kong":"HKG","Seoul":"ICN","Beirut":"BEY","Doha":"DOH","Los Angeles":"LAX"}};</script><script src="preview.js"></script></body></html>
